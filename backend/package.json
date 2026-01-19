@@ -1,0 +1,28 @@
+{
+  "name": "cognitive-app-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:init": "tsx src/init-db.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.8.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.0",
+    "hono": "^4.0.0",
+    "jsonwebtoken": "^9.0.0",
+    "pg": "^8.11.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/node": "^20.11.0",
+    "@types/pg": "^8.11.0",
+    "@types/uuid": "^9.0.8",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0"
+  }
+}
