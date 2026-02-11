@@ -2,10 +2,10 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-    selector: 'ui-donut-chart',
-    standalone: true,
-    imports: [CommonModule],
-    template: `
+  selector: 'ui-donut-chart',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
     <div class="relative flex items-center justify-center" [style.width.px]="size" [style.height.px]="size">
       <svg [attr.width]="size" [attr.height]="size" viewBox="0 0 100 100" class="transform -rotate-90">
         <!-- Background Circle -->
@@ -35,35 +35,39 @@ import { CommonModule } from '@angular/common';
       
       <!-- Center Text -->
       <div class="absolute inset-0 flex flex-col items-center justify-center">
-        <span class="text-3xl font-bold" [style.color]="color">{{ value | number:'1.0-0' }}%</span>
+        <span class="text-3xl font-bold" [style.color]="color">
+            <ng-container *ngIf="displayValue">{{ displayValue }}</ng-container>
+            <ng-container *ngIf="!displayValue">{{ value | number:'1.0-0' }}%</ng-container>
+        </span>
         <span *ngIf="label" class="text-xs text-muted-foreground font-medium uppercase tracking-wider">{{ label }}</span>
       </div>
     </div>
   `,
-    styles: [`
+  styles: [`
     :host {
       display: block;
     }
   `]
 })
 export class DonutChartComponent implements OnChanges {
-    @Input() value: number = 0;
-    @Input() size: number = 200;
-    @Input() thickness: number = 12;
-    @Input() color: string = 'var(--primary)';
-    @Input() label: string = '';
+  @Input() value: number = 0;
+  @Input() displayValue: string = '';
+  @Input() size: number = 200;
+  @Input() thickness: number = 12;
+  @Input() color: string = 'var(--primary)';
+  @Input() label: string = '';
 
-    circumference: number = 2 * Math.PI * 40; // r=40
-    dashOffset: number = 0;
+  circumference: number = 2 * Math.PI * 40; // r=40
+  dashOffset: number = 0;
 
-    ngOnChanges(changes: SimpleChanges) {
-        if (changes['value']) {
-            this.updateProgress();
-        }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['value']) {
+      this.updateProgress();
     }
+  }
 
-    private updateProgress() {
-        const progress = Math.min(Math.max(this.value, 0), 100);
-        this.dashOffset = this.circumference - (progress / 100) * this.circumference;
-    }
+  private updateProgress() {
+    const progress = Math.min(Math.max(this.value, 0), 100);
+    this.dashOffset = this.circumference - (progress / 100) * this.circumference;
+  }
 }

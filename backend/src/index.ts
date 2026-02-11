@@ -55,8 +55,50 @@ app.use('*', cors({
 }));
 app.use('*', logger());
 
+import { writeFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
 // 2. Serve Uploaded Files
 app.use('/uploads/*', serveStatic({ root: './' }));
+app.use('/files/*', serveStatic({
+  root: './uploads',
+  rewriteRequestPath: (path) => path.replace(/^\/files/, '')
+}));
+
+// 2.1 Upload Endpoint
+app.post('/upload', verifyAuth, async (c) => {
+  try {
+    const body = await c.req.parseBody();
+    const file = body['file'];
+
+    if (!file || typeof file === 'string') {
+      // Hono's parseBody returns string for simple fields, File/Blob for files
+      // If it's a string, it's not a file upload we expect
+      return c.json({ error: 'No file uploaded' }, 400);
+    }
+
+    // Cast to File (Web Standard)
+    const fileObj = file as File;
+    const fileName = `${Date.now()}-${fileObj.name}`;
+    const uploadDir = 'uploads';
+
+    // Ensure dir exists
+    await mkdir(uploadDir, { recursive: true });
+
+    const buffer = await fileObj.arrayBuffer();
+    await writeFile(join(uploadDir, fileName), Buffer.from(buffer));
+
+    // Return URL compatible with FileUrlPipe (it expects /uploads/ or /files/)
+    // We return /uploads/ so the pipe detects it and converts if needed, 
+    // or we can return /files/ directly.
+    // The pipe splits on /uploads/. Let's return /uploads/ to be safe with existing logic.
+    const url = `${process.env.API_URL || 'http://localhost:3000'}/uploads/${fileName}`;
+    return c.json({ url });
+  } catch (error) {
+    console.error('Upload error:', error);
+    return c.json({ error: 'File upload failed' }, 500);
+  }
+});
 
 // 3. Serve Frontend Assets
 app.use('/assets/*', serveStatic({ root: './public' }));
@@ -67,7 +109,7 @@ app.use('/*.svg', serveStatic({ root: './public' }));
 // --- Auth Middleware ---
 async function verifyAuth(c: Context<{ Variables: Variables }>, next: Next) {
   const header = c.req.header('Authorization');
-  const token = header?.split(' ')[1];
+  const token = header?.split(' ')[1] || c.req.query('token');
 
   if (!token) return c.json({ error: 'No token provided' }, 401);
 
@@ -235,7 +277,8 @@ app.get('/tasks', verifyAuth, async (c) => {
     queryStr = `
       SELECT t.id, t.title, t.description, t.patient_id as "patientId", 
              t.caregiver_id as "caregiverId", t.completed, t.photo_url as "photoUrl", 
-             t.created_at as "createdAt", t.reward_type as "rewardType", t.reward_photo_url as "rewardPhotoUrl"
+             t.created_at as "createdAt", t.completed_at as "completedAt",
+             t.reward_type as "rewardType", t.reward_photo_url as "rewardPhotoUrl"
       FROM tasks t
       WHERE t.patient_id = $1
       ORDER BY t.created_at DESC
@@ -245,7 +288,8 @@ app.get('/tasks', verifyAuth, async (c) => {
     queryStr = `
       SELECT t.id, t.title, t.description, t.patient_id as "patientId", 
              t.caregiver_id as "caregiverId", t.completed, t.photo_url as "photoUrl", 
-             t.created_at as "createdAt", u.name as "patientName",
+             t.created_at as "createdAt", t.completed_at as "completedAt",
+             u.name as "patientName",
              t.reward_type as "rewardType", t.reward_photo_url as "rewardPhotoUrl"
       FROM tasks t
       LEFT JOIN users u ON t.patient_id = u.id
@@ -330,6 +374,52 @@ app.post('/upload', verifyAuth, async (c) => {
     return c.json({ error: 'Upload failed' }, 500);
   }
 });
+
+// 8a. File Retrieval (with decryption)
+app.get('/files/:filename', verifyAuth, async (c) => {
+  try {
+    const filename = c.req.param('filename');
+
+    // Security: prevent directory traversal attacks
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      return c.json({ error: 'Invalid filename' }, 400);
+    }
+
+    const fileBuffer = await storage.getFile(filename);
+
+    if (!fileBuffer) {
+      return c.json({ error: 'File not found or corrupted' }, 404);
+    }
+
+    // Determine content type from filename extension
+    const ext = filename.split('.').pop()?.toLowerCase();
+    const contentTypes: { [key: string]: string } = {
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'gif': 'image/gif',
+      'webp': 'image/webp',
+      'mp4': 'video/mp4',
+      'webm': 'video/webm',
+      'mp3': 'audio/mpeg',
+      'wav': 'audio/wav',
+      'ogg': 'audio/ogg'
+    };
+
+    const contentType = contentTypes[ext || ''] || 'application/octet-stream';
+
+    return new Response(fileBuffer, {
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'private, max-age=3600'
+      }
+    });
+  } catch (e) {
+    console.error('File retrieval error:', e);
+    return c.json({ error: 'Error retrieving file' }, 500);
+  }
+});
+
 
 // 9. Get Patients
 app.get('/patients', verifyAuth, async (c) => {
@@ -461,9 +551,19 @@ app.post('/journal', verifyAuth, async (c) => {
 
 app.get('/journal', verifyAuth, async (c) => {
   const user = c.get('user');
+  const patientId = c.req.query('patientId');
+  let targetId = user.id;
+
+  if (patientId && patientId !== user.id) {
+    if (user.role !== 'caregiver') return c.json({ error: 'Unauthorized' }, 403);
+    const check = await pool.query('SELECT id FROM users WHERE id = $1 AND caregiver_id = $2', [patientId, user.id]);
+    if (check.rows.length === 0) return c.json({ error: 'Unauthorized' }, 403);
+    targetId = patientId;
+  }
+
   const res = await pool.query(
     `SELECT id, content, emotion, media_urls as "mediaUrls", created_at as "createdAt" FROM journal_entries WHERE user_id = $1 ORDER BY created_at DESC`,
-    [user.id]
+    [targetId]
   );
   return c.json({ entries: res.rows });
 });

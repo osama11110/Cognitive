@@ -110,8 +110,8 @@ export class IconsModule { }
           </div>
 
           <div class="space-y-3">
-            <label ui-label>Reward</label>
-            <p class="text-muted-foreground">Choose what the patient sees upon completion</p>
+            <label ui-label>{{ 'reward' | translate }}</label>
+            <p class="text-muted-foreground">{{ 'choose_reward' | translate }}</p>
             
             <div class="grid grid-cols-2 gap-4">
               <div 
@@ -121,7 +121,7 @@ export class IconsModule { }
                 (click)="rewardType = 'thumbs-up'"
               >
                 <lucide-icon name="thumbs-up" class="w-8 h-8 text-primary"></lucide-icon>
-                <span class="font-medium">Thumbs Up</span>
+                <span class="font-medium">{{ 'thumbs_up' | translate }}</span>
               </div>
               
               <div 
@@ -131,7 +131,7 @@ export class IconsModule { }
                 (click)="rewardType = 'photo'"
               >
                 <lucide-icon name="image" class="w-8 h-8 text-primary"></lucide-icon>
-                <span class="font-medium">Loved One's Photo</span>
+                <span class="font-medium">{{ 'loved_ones_photo' | translate }}</span>
               </div>
             </div>
 
@@ -147,10 +147,10 @@ export class IconsModule { }
                 <div class="border-2 border-dashed border-border rounded-lg p-6 text-center hover:bg-muted/50 transition-colors">
                   <div *ngIf="!rewardPhotoUrl && !uploadingReward">
                     <lucide-icon name="image" class="w-8 h-8 mx-auto mb-2 text-muted-foreground"></lucide-icon>
-                    <p class="text-sm text-muted-foreground">Click to upload a photo</p>
+                    <p class="text-sm text-muted-foreground">{{ 'click_to_upload' | translate }}</p>
                   </div>
                   <div *ngIf="uploadingReward">
-                    <p class="text-sm text-muted-foreground">Uploading...</p>
+                    <p class="text-sm text-muted-foreground">{{ 'uploading' | translate }}</p>
                   </div>
                   <div *ngIf="rewardPhotoUrl && !uploadingReward" class="relative">
                     <img 
@@ -171,13 +171,13 @@ export class IconsModule { }
                 </div>
               </label>
               <p *ngIf="rewardType === 'photo' && !rewardPhotoUrl && !uploadingReward" class="text-xs text-destructive mt-1 text-center">
-                Please upload a photo
+                {{ 'please_upload_photo' | translate }}
               </p>
             </div>
           </div>
 
           <button ui-button type="submit" class="w-full" [disabled]="creating || !title">
-            {{ creating ? 'Creating...' : 'Create Task' }}
+            {{ (creating ? 'creating' : 'create_task') | translate }}
           </button>
         </form>
       </ng-container>

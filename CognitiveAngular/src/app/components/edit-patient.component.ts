@@ -83,8 +83,13 @@ import { LanguageService } from '../services/language.service';
               type="button" 
               variant="outline"
               (click)="openChange.emit(false)"
+              (mouseenter)="cancelButtonHovered = true"
+              (mouseleave)="cancelButtonHovered = false"
               class="flex-1"
-              style="border-color: var(--foreground); color: var(--foreground)"
+              [ngStyle]="{
+                'border-color': 'var(--foreground)',
+                'color': cancelButtonHovered ? 'var(--accent-foreground)' : 'var(--foreground)'
+              }"
             >
               {{ 'cancel' | translate }}
             </button>
@@ -114,6 +119,7 @@ export class EditPatientComponent implements OnChanges {
   password = '';
   error = '';
   loading = false;
+  cancelButtonHovered = false;
 
   private dataService = inject(DataService);
   public languageService = inject(LanguageService);

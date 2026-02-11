@@ -7,6 +7,7 @@ import { CardComponent } from './ui/card.component';
 import { ButtonComponent } from './ui/button.component';
 import { LucideAngularModule, Camera, Mic, Square, Video, Check, Sparkles } from 'lucide-angular';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { FileUrlPipe } from '../pipes/file-url.pipe';
 import { LanguageService } from '../services/language.service';
 import { API_BASE_URL } from '../config';
 
@@ -17,15 +18,29 @@ import { API_BASE_URL } from '../config';
 export class IconsModule { }
 
 const PRESET_SENTENCES = [
+  // Basic Needs (Most Important)
   { text: "sentence_help", icon: "🤝" },
-  { text: "sentence_uncomfortable", icon: "😣" },
+  { text: "sentence_help_now", icon: "🔴" },
   { text: "sentence_hungry", icon: "🍽️" },
   { text: "sentence_tired", icon: "😴" },
   { text: "sentence_rest", icon: "🛋️" },
+  { text: "sentence_break", icon: "⏸️" },
+  { text: "sentence_bathroom", icon: "🚻" },
+
+  // Feelings & Emotions
   { text: "sentence_happy", icon: "😊" },
+  { text: "sentence_sad", icon: "😢" },
+  { text: "sentence_scared", icon: "😨" },
+  { text: "sentence_uncomfortable", icon: "😣" },
+  { text: "sentence_confused", icon: "😕" },
+  { text: "sentence_excited", icon: "🤩" },
+
+  // Social Interactions
+  { text: "sentence_yes", icon: "✅" },
+  { text: "sentence_no", icon: "🚫" },
+  { text: "sentence_like", icon: "👍" },
   { text: "sentence_dislike", icon: "👎" },
   { text: "sentence_thank_you", icon: "🙏" },
-  { text: "sentence_break", icon: "⏸️" },
   { text: "sentence_understand", icon: "❓" }
 ];
 
@@ -37,7 +52,9 @@ const PRESET_SENTENCES = [
     CardComponent,
     ButtonComponent,
     IconsModule,
-    TranslatePipe
+    IconsModule,
+    TranslatePipe,
+    FileUrlPipe
   ],
   template: `
     <div class="space-y-6">
@@ -50,15 +67,15 @@ const PRESET_SENTENCES = [
 
       <ui-card class="p-6 bg-card">
         <h3 class="mb-4">{{ 'choose_sentence' | translate }}</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button
             *ngFor="let sentence of presetSentences"
             (click)="handleSentenceClick(sentence.text)"
-            [class]="'p-6 rounded-lg border-2 text-left transition-all ' + (selectedSentence === sentence.text ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50')"
+            [class]="'p-4 sm:p-5 rounded-lg border-2 text-left transition-all ' + (selectedSentence === sentence.text ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50')"
           >
             <div class="flex items-center gap-3">
-              <span style="font-size: 2em">{{ sentence.icon }}</span>
-              <p [class]="textSizeClass(textSize())">{{ sentence.text | translate }}</p>
+              <span style="font-size: 1.75em">{{ sentence.icon }}</span>
+              <p [class]="textSizeClass(textSize())" class="leading-tight">{{ sentence.text | translate }}</p>
             </div>
           </button>
         </div>
@@ -68,7 +85,7 @@ const PRESET_SENTENCES = [
         <h3 class="mb-4">{{ 'take_photo' | translate }}</h3>
 
         <div *ngIf="photoUrl; else noPhoto" class="space-y-4">
-          <img [src]="photoUrl" alt="Your photo" class="rounded-lg max-w-md mx-auto w-full" />
+          <img [src]="photoUrl | fileUrl" alt="Your photo" class="rounded-lg max-w-md mx-auto w-full" />
           <button ui-button variant="outline" (click)="photoUrl = ''" class="w-full">
             {{ 'take_another_photo' | translate }}
           </button>
@@ -206,7 +223,7 @@ const PRESET_SENTENCES = [
             <p class="text-center">{{ selectedSentence | translate }}</p>
           </div>
 
-          <img *ngIf="photoUrl" [src]="photoUrl" alt="Your feeling" class="rounded-lg max-w-sm mx-auto" />
+          <img *ngIf="photoUrl" [src]="photoUrl | fileUrl" alt="Your feeling" class="rounded-lg max-w-sm mx-auto" />
           <audio *ngIf="hasAudio" [src]="audioUrl" controls class="w-full"></audio>
           <video *ngIf="hasVideo" [src]="videoUrl" controls class="w-full"></video>
 

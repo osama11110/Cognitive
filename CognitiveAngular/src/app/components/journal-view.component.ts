@@ -12,6 +12,7 @@ import { TranslatePipe } from '../pipes/translate.pipe';
 import { LanguageService } from '../services/language.service';
 import { API_BASE_URL } from '../config';
 import { map } from 'rxjs/operators';
+import { FileUrlPipe } from '../pipes/file-url.pipe';
 
 @NgModule({
   imports: [LucideAngularModule.pick({ Plus, ChevronLeft, ChevronRight, Smile, Heart, Meh, Frown, Camera, Calendar })],
@@ -37,7 +38,8 @@ const EMOTIONS = [
     DialogComponent,
     DialogContentComponent,
     IconsModule,
-    TranslatePipe
+    TranslatePipe,
+    FileUrlPipe
   ],
   template: `
     <div class="space-y-6">
@@ -171,9 +173,9 @@ const EMOTIONS = [
                     <!-- Photos -->
                     <div *ngIf="entry.mediaUrls && entry.mediaUrls.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
                       <div *ngFor="let url of entry.mediaUrls; let i = index" [ngClass]="{'col-span-1 sm:col-span-2 md:col-span-3': isAudio(url) || isVideo(url)}">
-                        <audio *ngIf="isAudio(url)" [src]="url" controls class="w-full rounded-lg bg-background"></audio>
-                        <video *ngIf="isVideo(url)" [src]="url" controls class="w-full rounded-lg border border-border" style="max-height: 400px"></video>
-                        <img *ngIf="!isAudio(url) && !isVideo(url)" [src]="url" [alt]="'Journal photo ' + (i + 1)" class="rounded-lg w-full h-48 sm:h-32 object-cover border border-border" />
+                        <audio *ngIf="isAudio(url)" [src]="url | fileUrl" controls class="w-full rounded-lg bg-background"></audio>
+                        <video *ngIf="isVideo(url)" [src]="url | fileUrl" controls class="w-full rounded-lg border border-border" style="max-height: 400px"></video>
+                        <img *ngIf="!isAudio(url) && !isVideo(url)" [src]="url | fileUrl" [alt]="'Journal photo ' + (i + 1)" class="rounded-lg w-full h-48 sm:h-32 object-cover border border-border" />
                       </div>
                     </div>
                   </div>
@@ -185,9 +187,94 @@ const EMOTIONS = [
       </div>
 
       <!-- New Entry Dialog -->
-      <ui-dialog [open]="showNewEntry">
-        <ui-dialog-content class="w-[95vw] sm:max-w-2xl bg-card max-h-[90vh] overflow-y-auto">
-          <!-- ... dialog ... -->
+      <ui-dialog [open]="showNewEntry" (openChange)="showNewEntry = $event">
+        <ui-dialog-content class="w-[95vw] sm:max-w-2xl bg-card max-h-[85vh] overflow-y-auto block">
+          <div class="space-y-6 p-2 sm:p-4">
+            <h2 class="text-2xl sm:text-3xl font-bold">{{ 'new_entry' | translate }}</h2>
+
+            <!-- Emotion Selector -->
+            <div class="space-y-3">
+              <h3 class="text-lg sm:text-xl font-semibold">{{ 'how_feeling' | translate }}</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <button
+                  *ngFor="let emotion of emotions"
+                  type="button"
+                  (click)="selectedEmotion = emotion.value"
+                  class="flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all hover:bg-muted w-full"
+                  [ngClass]="selectedEmotion === emotion.value ? 'border-primary bg-primary/5' : 'border-border'"
+                >
+                  <lucide-icon [name]="emotion.iconName" [class]="'w-8 h-8 sm:w-10 sm:h-10 ' + emotion.color"></lucide-icon>
+                  <span class="text-xs sm:text-sm font-medium">{{ emotion.label }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Content Input -->
+            <div class="space-y-3">
+              <h3 class="text-lg sm:text-xl font-semibold">{{ 'journal_prompt' | translate }}</h3>
+              <textarea
+                [(ngModel)]="content"
+                [attr.placeholder]="'write_thoughts' | translate"
+                class="w-full block min-h-[150px] sm:min-h-[180px] text-base sm:text-lg resize-none px-4 py-3 rounded-xl border-2 focus:outline-none transition-all"
+                [class]="textSizeClass(textSize())"
+                [style.borderColor]="'var(--border)'"
+                [style.backgroundColor]="'var(--input-background)'"
+                [style.color]="'var(--foreground)'"
+                style="font-family: inherit; line-height: 1.6;"
+              ></textarea>
+            </div>
+
+            <!-- Media Upload -->
+            <div class="space-y-3">
+               <h3 class="text-lg sm:text-xl font-semibold">{{ 'add_photo' | translate }}</h3>
+               
+               <div class="flex flex-wrap gap-3 sm:gap-4">
+                 <!-- Upload Button -->
+                 <button
+                   type="button" 
+                   (click)="fileInput.click()"
+                   class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-2 border-dashed border-border hover:border-primary flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+                   [disabled]="uploading"
+                 >
+                   <lucide-icon name="camera" class="w-6 h-6 sm:w-7 sm:h-7"></lucide-icon>
+                   <span class="text-xs sm:text-sm font-medium">{{ 'upload' | translate }}</span>
+                 </button>
+                 <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden">
+
+                 <!-- Previews -->
+                 <div *ngFor="let url of mediaUrls; let i = index" class="relative group w-24 h-24 sm:w-28 sm:h-28">
+                    <img [src]="url | fileUrl" class="w-full h-full object-cover rounded-xl border-2 border-border">
+                    <button 
+                      type="button"
+                      (click)="mediaUrls.splice(i, 1)"
+                      class="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                    >
+                      <lucide-icon name="plus" class="w-3 h-3 sm:w-4 sm:h-4 rotate-45"></lucide-icon>
+                    </button>
+                 </div>
+               </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4">
+              <button 
+                ui-button 
+                variant="outline" 
+                class="flex-1 w-full" 
+                (click)="showNewEntry = false"
+              >
+                {{ 'cancel' | translate }}
+              </button>
+              <button 
+                ui-button 
+                class="flex-1 w-full" 
+                [disabled]="(!content && mediaUrls.length === 0) || uploading"
+                (click)="handleSubmit()"
+              >
+                {{ 'save_entry' | translate }}
+              </button>
+            </div>
+          </div>
         </ui-dialog-content>
       </ui-dialog>
 
@@ -268,6 +355,12 @@ export class JournalViewComponent implements OnInit {
 
   async handlePhotoUpload(file: File) {
     this.uploading = true;
+
+    // Create immediate preview
+    const previewUrl = URL.createObjectURL(file);
+    this.mediaUrls = [...this.mediaUrls, previewUrl];
+    const previewIndex = this.mediaUrls.length - 1;
+
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -286,10 +379,24 @@ export class JournalViewComponent implements OnInit {
 
       if (response.ok) {
         const { url } = await response.json();
-        this.mediaUrls = [...this.mediaUrls, url];
+        // Replace preview URL with actual server URL
+        const newUrls = [...this.mediaUrls];
+        newUrls[previewIndex] = url;
+        this.mediaUrls = newUrls;
+
+        // Clean up blob URL
+        URL.revokeObjectURL(previewUrl);
+      } else {
+        // Upload failed - remove preview
+        this.mediaUrls = this.mediaUrls.filter((_, i) => i !== previewIndex);
+        URL.revokeObjectURL(previewUrl);
+        console.error('Upload failed');
       }
     } catch (error) {
       console.error('Error uploading photo:', error);
+      // Remove preview on error
+      this.mediaUrls = this.mediaUrls.filter((_, i) => i !== previewIndex);
+      URL.revokeObjectURL(previewUrl);
     } finally {
       this.uploading = false;
     }

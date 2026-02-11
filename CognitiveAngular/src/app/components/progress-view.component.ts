@@ -1,28 +1,24 @@
 import { Component, Input, inject, OnInit, input, NgModule, effect, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../services/auth.service';
+import { DataService, ProgressStats } from '../services/data.service'; // Import DataService
 import { CardComponent } from './ui/card.component';
 import { ProgressComponent } from './ui/progress.component';
 import { DonutChartComponent } from './ui/donut-chart.component';
 import { ActivityChartComponent, ActivityItem } from './ui/activity-chart.component';
-import { LucideAngularModule, CheckCircle2, ListTodo, BookOpen, MessageSquare, Trophy } from 'lucide-angular';
+import { RoadmapChartComponent } from './ui/roadmap-chart.component';
+import { VisualCalendarComponent } from './ui/visual-calendar.component';
+import { LucideAngularModule, CheckCircle2, ListTodo, BookOpen, MessageSquare, Trophy, Coffee } from 'lucide-angular';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { LanguageService } from '../services/language.service';
 import { API_BASE_URL } from '../config';
 
 @NgModule({
-  imports: [LucideAngularModule.pick({ CheckCircle2, ListTodo, BookOpen, MessageSquare, Trophy })],
+  imports: [LucideAngularModule.pick({ CheckCircle2, ListTodo, BookOpen, MessageSquare, Trophy, Coffee })],
   exports: [LucideAngularModule]
 })
 export class IconsModule { }
 
-interface ProgressStats {
-  totalTasks: number;
-  completedTasks: number;
-  journalEntries: number;
-  feedbackPractices: number;
-  completionRate: number;
-}
 
 @Component({
   selector: 'app-progress-view',
@@ -33,6 +29,8 @@ interface ProgressStats {
     ProgressComponent,
     DonutChartComponent,
     ActivityChartComponent,
+    RoadmapChartComponent,
+    VisualCalendarComponent,
     IconsModule,
     TranslatePipe
   ],
@@ -58,9 +56,6 @@ interface ProgressStats {
         
         <!-- Level Progress -->
         <ui-card *ngIf="levelInfo" class="p-6 bg-card border-2 border-primary/20 overflow-hidden relative">
-          <div class="absolute top-0 right-0 p-4 opacity-10">
-            <lucide-icon name="trophy" class="w-32 h-32"></lucide-icon>
-          </div>
           
           <div class="relative z-10">
             <div class="flex justify-between items-end mb-2">
@@ -72,11 +67,29 @@ interface ProgressStats {
                 <span class="text-primary font-bold text-xl">{{ levelInfo.progress }}%</span>
               </div>
             </div>
-            <ui-progress [value]="levelInfo.progress" class="h-4 bg-muted"></ui-progress>
+            <div class="relative mt-2">
+              <ui-progress [value]="levelInfo.progress" class="h-4 bg-muted"></ui-progress>
+              
+              <!-- Progress Trophy -->
+              <div 
+                class="absolute top-1/2 -translate-y-1/2 transition-all duration-300 z-20"
+                [style.left.%]="levelInfo.progress"
+              >
+                <div class="bg-background rounded-full p-1 border shadow-sm -ml-3">
+                   <lucide-icon name="trophy" class="w-4 h-4 text-primary"></lucide-icon>
+                </div>
+              </div>
+            </div>
             <p class="mt-4 text-sm text-muted-foreground">
               💡 {{ 'tip' | translate }}: {{ 'earn_xp_tip' | translate }}
             </p>
           </div>
+        </ui-card>
+
+        <!-- Visual Roadmap -->
+        <ui-card class="p-6 bg-card border-2 border-primary/10">
+          <h3 class="mb-4 text-xl font-semibold">{{ 'todays_journey' | translate }}</h3>
+          <ui-roadmap-chart [steps]="roadmapSteps"></ui-roadmap-chart>
         </ui-card>
 
         <div class="grid md:grid-cols-2 gap-6">
@@ -95,12 +108,15 @@ interface ProgressStats {
             </p>
           </ui-card>
 
-          <!-- Activity Breakdown -->
-          <ui-card class="p-6 bg-card min-h-[300px]">
-            <h3 class="mb-6 text-xl font-semibold">{{ 'activity_breakdown' | translate }}</h3>
-            <ui-activity-chart [items]="activityItems"></ui-activity-chart>
-          </ui-card>
+          <!-- Calendar Stamps -->
+          <ui-visual-calendar [data]="calendarData"></ui-visual-calendar>
         </div>
+
+        <!-- Activity Breakdown -->
+        <ui-card class="p-6 bg-card min-h-[300px]">
+          <h3 class="mb-6 text-xl font-semibold">{{ 'activity_breakdown' | translate }}</h3>
+          <ui-activity-chart [items]="activityItems"></ui-activity-chart>
+        </ui-card>
 
         <!-- Encouragement Card -->
         <ui-card class="p-6 bg-gradient-to-r from-primary/10 to-transparent border-primary/20 mt-6">
@@ -130,8 +146,11 @@ export class ProgressViewComponent {
   // New visual data
   levelInfo: { level: number; currentXP: number; xpForNextLevel: number; progress: number } | null = null;
   activityItems: ActivityItem[] = [];
+  roadmapSteps: any[] = []; // RoadmapStep[]
+  calendarData: any[] = []; // CalendarDay[]
 
   private authService = inject(AuthService);
+  private dataService = inject(DataService);
   private cdr = inject(ChangeDetectorRef);
   public languageService = inject(LanguageService);
 
@@ -150,27 +169,20 @@ export class ProgressViewComponent {
   async fetchProgress(id: string) {
     try {
       console.log('Fetching progress for user:', id);
-      const token = this.authService.accessTokenValue;
-      const response = await fetch(
-        `${API_BASE_URL}/progress/${id}`,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
+      const [stats, tasks, feedbacks, journals] = await Promise.all([
+        this.dataService.getProgress(id),
+        this.fetchTasks(id),
+        this.dataService.getFeedback(id),
+        this.dataService.getJournal(id)
+      ]);
 
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Progress data loaded:', data);
-        this.stats = data;
-
-        if (this.stats) {
-          this.calculateLevel(this.stats);
-          this.prepareCharts(this.stats);
-        }
+      if (stats) {
+        this.stats = stats;
+        this.calculateLevel(this.stats);
+        this.prepareCharts(this.stats);
+        this.prepareVisuals(this.stats, tasks, feedbacks, journals, id);
       } else {
-        console.error('Failed to load progress:', response.status);
+        console.error('Failed to load progress stats');
       }
     } catch (error) {
       console.error('Error fetching progress:', error);
@@ -178,6 +190,67 @@ export class ProgressViewComponent {
       this.loading = false;
       this.cdr.detectChanges();
     }
+  }
+
+  async fetchTasks(id: string): Promise<any[]> {
+    await this.dataService.loadTasks();
+    return new Promise(resolve => {
+      this.dataService.tasks$.subscribe(tasks => {
+        resolve(tasks);
+      }).unsubscribe();
+    });
+  }
+
+
+  // ... calculateLevel and prepareCharts remain same ...
+
+  prepareVisuals(stats: ProgressStats, tasks: any[], feedbacks: any[], journals: any[], patientId: string) {
+    const today = new Date();
+
+    // 1. Roadmap Logic (Real Daily Data)
+    // Filter tasks for the SPECIFIC patient
+    const tasksToday = tasks.filter(t =>
+      t.patientId === patientId &&
+      t.completedAt &&
+      new Date(t.completedAt).toDateString() === today.toDateString()
+    ).length;
+
+    const hasJournal = journals.some(j => new Date(j.createdAt).toDateString() === today.toDateString());
+    const hasSpeech = feedbacks.some(f => new Date(f.createdAt).toDateString() === today.toDateString());
+
+    // Evening Review: A journal entry created after 6 PM (18:00)
+    const hasEveningReview = journals.some(j => {
+      const date = new Date(j.createdAt);
+      return date.toDateString() === today.toDateString() && date.getHours() >= 18;
+    });
+
+    const steps = [
+      { label: 'morning_checkin', completed: true },
+      { label: 'complete_tasks', completed: tasksToday > 0 },
+      { label: 'journal_entry', completed: hasJournal },
+      { label: 'practice_speech', completed: hasSpeech },
+      { label: 'evening_review', current: true, completed: hasEveningReview }
+    ];
+    this.roadmapSteps = steps;
+
+    // 2. Calendar Logic (Real History)
+    const data: any[] = [];
+    const activityDates = new Set<string>();
+
+    tasks.filter(t => t.completedAt && t.patientId === patientId).forEach(t => activityDates.add(new Date(t.completedAt).toDateString()));
+    feedbacks.forEach(f => activityDates.add(new Date(f.createdAt).toDateString()));
+    journals.forEach(j => activityDates.add(new Date(j.createdAt).toDateString()));
+
+    activityDates.forEach(dateStr => {
+      const date = new Date(dateStr);
+      data.push({
+        date: date,
+        status: 'completed',
+        icon: 'star'
+      });
+    });
+
+    this.calendarData = data;
   }
 
   calculateLevel(stats: ProgressStats) {
@@ -250,14 +323,14 @@ export class ProgressViewComponent {
 
     this.activityItems = [
       {
-        label: 'Tasks',
+        label: 'tasks',
         value: stats.completedTasks,
         total: stats.totalTasks, // Display: "5 / 10", Max: 10 (implicit from total)
         color: 'var(--chart-2)', // Green/Teal
         iconName: 'check-circle-2'
       },
       {
-        label: 'Journal',
+        label: 'journal',
         value: stats.journalEntries,
         // Max = Goal (10). If value > 10, the grid stays 10 (full) and badge appears.
         max: GOAL_JOURNAL,
@@ -265,7 +338,7 @@ export class ProgressViewComponent {
         iconName: 'book-open'
       },
       {
-        label: 'Feedback',
+        label: 'feedback',
         value: stats.feedbackPractices,
         // Max = Goal (10)
         max: GOAL_PRACTICE,
@@ -274,6 +347,8 @@ export class ProgressViewComponent {
       }
     ];
   }
+
+
 
   textSizeClass(size: string) {
     return size === 'xl' ? 'text-2xl' :

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, NgModule } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, NgModule, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../services/auth.service';
@@ -53,9 +53,9 @@ export class IconsModule { }
       <header style="background-color: var(--foreground); border-bottom-width: 2px; border-bottom-color: var(--foreground)" class="px-4 py-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
           <div>
-            <h2 style="color: var(--background)">Caregiver Dashboard</h2>
+            <h2 style="color: var(--background)">{{ 'page_caregiver_dashboard' | translate }}</h2>
             <p style="color: var(--background); opacity: 0.8" class="mt-1">
-              Welcome, {{ (user$ | async)?.name }}
+              {{ 'welcome_user' | translate }} {{ (user$ | async)?.name }}
             </p>
           </div>
             <button 
@@ -261,6 +261,8 @@ export class CaregiverDashboardComponent implements OnInit, OnDestroy {
   isTaskModalOpen = false;
   private subscription = new Subscription();
 
+  @ViewChild(PatientProgressComponent) patientProgress?: PatientProgressComponent;
+
   ngOnInit() {
     this.refreshPatients();
     this.subscription.add(
@@ -307,9 +309,11 @@ export class CaregiverDashboardComponent implements OnInit, OnDestroy {
   }
 
   onTaskCreated() {
-    this.refreshPatients(); // Maybe refresh tasks too?
+    this.refreshPatients();
     this.dataService.loadTasks(true);
     this.isTaskModalOpen = false;
+    // Refresh progress component if it exists (i.e., if user is on Progress tab)
+    this.patientProgress?.refresh();
   }
 
   async handleDeletePatient() {

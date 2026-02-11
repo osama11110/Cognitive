@@ -8,6 +8,7 @@ import { ProgressComponent } from './ui/progress.component';
 import { DialogComponent, DialogContentComponent, DialogHeaderComponent, DialogTitleComponent } from './ui/dialog.component';
 import { LucideAngularModule, CheckCircle2, Circle, Camera, ThumbsUp } from 'lucide-angular';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { FileUrlPipe } from '../pipes/file-url.pipe';
 import { LanguageService } from '../services/language.service';
 import { API_BASE_URL } from '../config';
 
@@ -30,7 +31,9 @@ export class IconsModule { }
     DialogHeaderComponent,
     DialogTitleComponent,
     IconsModule,
-    TranslatePipe
+    IconsModule,
+    TranslatePipe,
+    FileUrlPipe
   ],
   template: `
     <div class="space-y-4">
@@ -81,7 +84,7 @@ export class IconsModule { }
             <div *ngIf="selectedTask?.rewardType === 'photo' && selectedTask?.rewardPhotoUrl" class="mb-8 relative">
               <div class="absolute inset-0 bg-primary/20 blur-xl rounded-full"></div>
               <img 
-                [src]="selectedTask?.rewardPhotoUrl" 
+                [src]="selectedTask?.rewardPhotoUrl | fileUrl" 
                 alt="Reward" 
                 class="relative rounded-xl shadow-2xl max-h-[50vh] max-w-full border-4 border-background"
               />
@@ -133,7 +136,7 @@ export class IconsModule { }
                         <p [class]="'text-xl sm:text-2xl font-medium break-words ' + (subtask.completed ? 'line-through text-muted-foreground' : 'text-foreground')">
                           {{ subtask.title }}
                         </p>
-                        <img *ngIf="subtask.photoUrl" [src]="subtask.photoUrl" alt="Completion photo" class="mt-4 rounded-xl max-w-xs w-full shadow-sm border" />
+                        <img *ngIf="subtask.photoUrl" [src]="subtask.photoUrl | fileUrl" alt="Completion photo" class="mt-4 rounded-xl max-w-xs w-full shadow-sm border" />
                       </div>
 
                       <label *ngIf="!subtask.completed" class="cursor-pointer flex-shrink-0 p-2 hover:bg-muted rounded-full transition-colors">
@@ -177,7 +180,7 @@ export class IconsModule { }
                         <button
                           ui-button
                           variant="outline"
-                          class="w-full py-8 text-xl sm:text-2xl font-semibold rounded-2xl border-2 hover:bg-muted/50 transition-all active:scale-[0.98]"
+                          class="w-full py-8 text-xl sm:text-2xl font-semibold rounded-2xl border-2 transition-all active:scale-[0.98]"
                           [disabled]="uploadingPhoto"
                           type="button"
                           (click)="photoInput.click()"
@@ -190,7 +193,7 @@ export class IconsModule { }
 
                     <div *ngIf="selectedTask.photoUrl">
                       <h4 class="mb-4 font-medium text-xl">{{ 'completion_photo' | translate }}</h4>
-                      <img [src]="selectedTask.photoUrl" alt="Task completion" class="rounded-xl max-w-full shadow-md border" />
+                      <img [src]="selectedTask.photoUrl | fileUrl" alt="Task completion" class="rounded-xl max-w-full shadow-md border" />
                     </div>
                   </div>
                 </ng-template>

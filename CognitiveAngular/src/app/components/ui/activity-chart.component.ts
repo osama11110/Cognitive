@@ -37,10 +37,10 @@ export class IconsModule { }
               <lucide-icon [name]="item.iconName" class="w-6 h-6"></lucide-icon>
             </div>
             <div>
-              <h4 class="font-bold text-lg leading-none tracking-tight">{{ item.label }}</h4>
+              <h4 class="font-bold text-lg leading-none tracking-tight">{{ item.label | translate }}</h4>
               <p class="text-sm text-muted-foreground mt-1.5 font-medium">
                 <span class="text-foreground text-base">{{ item.value }}</span> 
-                {{ 'completed' | translate }}
+                {{ 'completed_lower' | translate }}
               </p>
             </div>
           </div>

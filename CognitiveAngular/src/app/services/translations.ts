@@ -22,6 +22,8 @@ export const TRANSLATIONS = {
         'sign_out': 'Sign Out',
         'patients': 'Patients',
         'tasks': 'Tasks',
+        'page_caregiver_dashboard': 'Caregiver Dashboard',
+        'welcome_user': 'Welcome,',
         'progress': 'Progress',
         'overview': 'Overview',
 
@@ -77,6 +79,14 @@ export const TRANSLATIONS = {
         'subtasks_help': 'Break the task into smaller steps',
         'add_step_placeholder': 'Add a step...',
         'add_task': 'Add Task',
+        'create_task': 'Create Task',
+        'reward': 'Reward',
+        'choose_reward': 'Choose what the patient sees upon completion',
+        'thumbs_up': 'Thumbs Up',
+        'loved_ones_photo': "Loved One's Photo",
+        'click_to_upload': 'Click to upload a photo',
+        'uploading': 'Uploading...',
+        'please_upload_photo': 'Please upload a photo',
 
         // Patient Management
         'add_patient_button': 'Add Patient',
@@ -98,6 +108,9 @@ export const TRANSLATIONS = {
         'shared_messages': 'Shared Messages',
         'insights': 'Insights',
         'loading_progress': 'Loading progress...',
+        'week': 'Week',
+        'month': 'Month',
+        'all_time': 'All Time',
         'weekly_activity': "This Week's Activity",
         'tasks_completed': 'Tasks Completed',
         'journal_entries': 'Journal Entries',
@@ -162,7 +175,6 @@ export const TRANSLATIONS = {
         'message_plural': 'messages',
         'percent_complete': '% complete',
         'of': 'of',
-        'uploading': 'Uploading...',
 
         // Patient Progress View
         'my_progress': 'My Progress',
@@ -218,17 +230,56 @@ export const TRANSLATIONS = {
         'size_large': 'Large',
         'size_xl': 'Extra Large',
 
-        // Preset Sentences
+        // Preset Sentences - Basic Needs
         'sentence_help': 'I need help',
-        'sentence_uncomfortable': "I'm feeling uncomfortable",
+        'sentence_help_now': 'I need help now',
         'sentence_hungry': "I'm hungry",
         'sentence_tired': "I'm tired",
         'sentence_rest': 'I want to rest',
-        'sentence_happy': 'This makes me happy',
+        'sentence_break': 'I need a break',
+        'sentence_bathroom': 'I need the bathroom',
+
+        // Feelings & Emotions
+        'sentence_happy': 'I feel happy',
+        'sentence_sad': 'I feel sad',
+        'sentence_scared': 'I feel scared',
+        'sentence_uncomfortable': "I don't feel good",
+        'sentence_confused': "I'm confused",
+        'sentence_excited': "I'm excited",
+
+        // Social Interactions
+        'sentence_yes': 'Yes, please',
+        'sentence_no': 'No, thank you',
+        'sentence_like': 'I like this',
         'sentence_dislike': "I don't like this",
         'sentence_thank_you': 'Thank you',
-        'sentence_break': 'Can we take a break?',
-        'sentence_understand': "I don't understand"
+        'sentence_understand': 'I need you to explain',
+
+        // Visualizations (New)
+        'morning_checkin': 'Morning Check-in',
+        'complete_tasks': 'Complete Tasks',
+        'journal_entry': 'Journal Entry',
+        'practice_speech': 'Practice Speech',
+        'evening_review': 'Evening Review',
+        'weekly_goal': 'Weekly Goal',
+        'goal_met_week': 'Goal Met!',
+        'keep_going_goal': 'Keep going!',
+        'emotional_trends': 'Emotional Trends',
+        'sentiment_over_time': 'Sentiment over time',
+        'activity_timeline': 'Activity Timeline',
+        'activity_graph_desc': 'Activity over the last 7 days',
+        'great_day': 'Great Day!',
+        'todays_journey': "Today's Journey",
+        'next_step': 'Next Step',
+        'finish': 'Finish',
+
+        // Journal Dialog
+        'how_feeling': 'How are you feeling?',
+        'journal_prompt': 'What is on your mind?',
+        'write_thoughts': 'Write your thoughts here...',
+        'add_photo': 'Add a photo',
+        'upload': 'Upload',
+        'save_entry': 'Save Entry'
     },
     de: {
         // Auth
@@ -253,6 +304,8 @@ export const TRANSLATIONS = {
         'sign_out': 'Abmelden',
         'patients': 'Patienten',
         'tasks': 'Aufgaben',
+        'page_caregiver_dashboard': 'Pflegekraft-Dashboard',
+        'welcome_user': 'Willkommen,',
         'progress': 'Fortschritt',
         'overview': 'Übersicht',
 
@@ -308,6 +361,14 @@ export const TRANSLATIONS = {
         'subtasks_help': 'Die Aufgabe in kleinere Schritte unterteilen',
         'add_step_placeholder': 'Schritt hinzufügen...',
         'add_task': 'Aufgabe hinzufügen',
+        'create_task': 'Aufgabe erstellen',
+        'reward': 'Belohnung',
+        'choose_reward': 'Wähle, was der Patient nach Abschluss sieht',
+        'thumbs_up': 'Daumen hoch',
+        'loved_ones_photo': 'Foto eines Angehörigen',
+        'click_to_upload': 'Klicken, um ein Foto hochzuladen',
+        'uploading': 'Wird hochgeladen...',
+        'please_upload_photo': 'Bitte lade ein Foto hoch',
 
         // Patient Management
         'add_patient_button': 'Patient hinzufügen',
@@ -331,6 +392,9 @@ export const TRANSLATIONS = {
         'shared_messages': 'Geteilte Nachrichten',
         'insights': 'Einblicke',
         'loading_progress': 'Fortschritt wird geladen...',
+        'week': 'Woche',
+        'month': 'Monat',
+        'all_time': 'Gesamtzeit',
         'weekly_activity': 'Aktivität diese Woche',
         'tasks_completed': 'Erledigte Aufgaben',
         'journal_entries': 'Tagebucheinträge',
@@ -391,7 +455,6 @@ export const TRANSLATIONS = {
         'message_plural': 'Nachrichten',
         'percent_complete': '% vollständig',
         'of': 'von',
-        'uploading': 'Hochladen...',
 
         // Patient Progress View
         'my_progress': 'Mein Fortschritt',
@@ -447,17 +510,56 @@ export const TRANSLATIONS = {
         'size_large': 'Groß',
         'size_xl': 'Extra Groß',
 
-        // Preset Sentences
+        // Preset Sentences - Basic Needs
         'sentence_help': 'Ich brauche Hilfe',
-        'sentence_uncomfortable': 'Ich fühle mich unwohl',
+        'sentence_help_now': 'Ich brauche jetzt Hilfe',
         'sentence_hungry': 'Ich habe Hunger',
         'sentence_tired': 'Ich bin müde',
         'sentence_rest': 'Ich möchte mich ausruhen',
-        'sentence_happy': 'Das macht mich glücklich',
+        'sentence_break': 'Ich brauche eine Pause',
+        'sentence_bathroom': 'Ich muss auf die Toilette',
+
+        // Feelings & Emotions
+        'sentence_happy': 'Ich fühle mich glücklich',
+        'sentence_sad': 'Ich fühle mich traurig',
+        'sentence_scared': 'Ich habe Angst',
+        'sentence_uncomfortable': 'Ich fühle mich nicht gut',
+        'sentence_confused': 'Ich bin verwirrt',
+        'sentence_excited': 'Ich bin aufgeregt',
+
+        // Social Interactions
+        'sentence_yes': 'Ja, bitte',
+        'sentence_no': 'Nein, danke',
+        'sentence_like': 'Das mag ich',
         'sentence_dislike': 'Das mag ich nicht',
         'sentence_thank_you': 'Danke',
-        'sentence_break': 'Können wir eine Pause machen?',
-        'sentence_understand': 'Ich verstehe nicht'
+        'sentence_understand': 'Bitte erklär es mir',
+
+        // Visualizations (New)
+        'morning_checkin': 'Morgen-Check-in',
+        'complete_tasks': 'Aufgaben erledigen',
+        'journal_entry': 'Tagebucheintrag',
+        'practice_speech': 'Sprachübung',
+        'evening_review': 'Abendrückblick',
+        'weekly_goal': 'Wochenziel',
+        'goal_met_week': 'Ziel erreicht!',
+        'keep_going_goal': 'Weiter so!',
+        'emotional_trends': 'Emotionale Trends',
+        'sentiment_over_time': 'Stimmung im Zeitverlauf',
+        'activity_timeline': 'Aktivitäts-Zeitachse',
+        'activity_graph_desc': 'Aktivität der letzten 7 Tage',
+        'great_day': 'Toller Tag!',
+        'todays_journey': 'Die heutige Reise',
+        'next_step': 'Nächster Schritt',
+        'finish': 'Ziel',
+
+        // Journal Dialog
+        'how_feeling': 'Wie fühlst du dich?',
+        'journal_prompt': 'Was beschäftigt dich?',
+        'write_thoughts': 'Schreibe deine Gedanken hier...',
+        'add_photo': 'Foto hinzufügen',
+        'upload': 'Hochladen',
+        'save_entry': 'Eintrag speichern'
     }
 };
 

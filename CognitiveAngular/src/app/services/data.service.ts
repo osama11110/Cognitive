@@ -303,4 +303,21 @@ export class DataService {
             return [];
         }
     }
+    async getJournal(patientId: string): Promise<JournalEntry[]> {
+        try {
+            const token = this.authService.accessTokenValue;
+            const response = await fetch(`${API_BASE_URL}/journal?patientId=${patientId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return data.entries || [];
+            }
+            return [];
+        } catch (error) {
+            console.error('Error fetching journal:', error);
+            return [];
+        }
+    }
 }

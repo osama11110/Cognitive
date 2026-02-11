@@ -9,6 +9,9 @@ if (!process.env.DATABASE_URL) {
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production'
+    ? { rejectUnauthorized: false } // Enable SSL in production
+    : false // Disable SSL in development for local databases
 });
 
 // Helper for queries

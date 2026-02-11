@@ -5,6 +5,7 @@ import { CardComponent } from './ui/card.component';
 import { ProgressComponent } from './ui/progress.component';
 import { LucideAngularModule, CheckCircle2, Circle, User } from 'lucide-angular';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { FileUrlPipe } from '../pipes/file-url.pipe';
 import { LanguageService } from '../services/language.service';
 
 @NgModule({
@@ -21,7 +22,9 @@ export class IconsModule { }
     CardComponent,
     ProgressComponent,
     IconsModule,
-    TranslatePipe
+    IconsModule,
+    TranslatePipe,
+    FileUrlPipe
   ],
   template: `
     <div class="space-y-4">
@@ -87,7 +90,7 @@ export class IconsModule { }
                   <p *ngIf="subtask.completedAt" class="text-muted-foreground text-xs mt-1">
                     Completed {{ subtask.completedAt | date }}
                   </p>
-                  <img *ngIf="subtask.photoUrl" [src]="subtask.photoUrl" alt="Completion photo" class="mt-2 rounded-lg w-full max-w-xs border border-border h-auto object-cover" />
+                  <img *ngIf="subtask.photoUrl" [src]="subtask.photoUrl | fileUrl" alt="Completion photo" class="mt-2 rounded-lg w-full max-w-xs border border-border h-auto object-cover" />
                 </div>
               </div>
             </div>
@@ -96,14 +99,14 @@ export class IconsModule { }
           <div *ngIf="task.photoUrl" class="mt-4 pt-4 border-t border-border">
             <p class="text-muted-foreground mb-2 text-sm font-medium">{{ 'completion_photo' | translate }}</p>
             <div class="w-full max-w-md rounded-lg overflow-hidden border border-border shadow-sm bg-muted/20">
-              <img [src]="task.photoUrl" alt="Task completion" class="w-full h-auto object-cover" loading="lazy" />
+              <img [src]="task.photoUrl | fileUrl" alt="Task completion" class="w-full h-auto object-cover" loading="lazy" />
             </div>
           </div>
 
           <div *ngIf="task.rewardType === 'photo' && task.rewardPhotoUrl" class="mt-4 pt-4 border-t border-border">
             <p class="text-muted-foreground mb-2 text-sm font-medium">Reward Photo:</p>
             <div class="w-full max-w-md rounded-lg overflow-hidden border border-border shadow-sm bg-muted/20">
-              <img [src]="task.rewardPhotoUrl" alt="Reward" class="w-full h-auto object-cover" loading="lazy" />
+              <img [src]="task.rewardPhotoUrl | fileUrl" alt="Reward" class="w-full h-auto object-cover" loading="lazy" />
             </div>
           </div>
         </ui-card>
